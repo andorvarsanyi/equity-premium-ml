@@ -1,0 +1,94 @@
+% !TEX root = ../main.tex
+\chapter{Data and Methods}\label{ch:methods}
+
+\section{Data}
+
+The data are the 2023 vintage of the monthly predictor file maintained by Amit Goyal and used in \citet{goyal2024}. The target variable is the monthly equity premium $r_{t+1}$, defined as the CRSP total return of the S\&P 500 index (including dividends) minus the risk-free rate (the one-month Treasury-bill return). The sample runs from January 1927 to December 2023, giving 1,164 monthly observations. The evaluation sample of \citet{goyal2024} ends in 2021; the later data vintage used here adds 2022 and 2023, and results for samples ending in 2021 are reported as a robustness check. The file used is a public copy of the 2023 workbook whose provenance and checksum are documented in the repository (\texttt{data/README.md}).
+
+\paragraph{Predictors.} The \emph{classic set} contains the 14 monthly variables of \citet{welch2008}: the log dividend--price ratio (\texttt{dp}), log dividend yield (\texttt{dy}), log earnings--price ratio (\texttt{ep}), log dividend payout ratio (\texttt{de}), stock variance (\texttt{svar}), book-to-market ratio (\texttt{bm}), net equity expansion (\texttt{ntis}), the Treasury-bill rate (\texttt{tbl}), long-term government bond yield (\texttt{lty}) and return (\texttt{ltr}), term spread (\texttt{tms}), default yield spread (\texttt{dfy}), default return spread (\texttt{dfr}) and inflation (\texttt{infl}). The \emph{extended set} adds eight variables studied in \citet{goyal2024} that are available monthly from 1926: the average correlation of stock returns \citep{pollet2010}, the distance of the Dow Jones index to its 52-week high (\texttt{dtoy}) and to its all-time high (\texttt{dtoat}) \citep{li2012}, average stock skewness, cross-sectional tail risk \citep{kellyjiang2014}, stock return dispersion, oil price changes \citep{driesprong2008} and an illiquidity measure. Variables that the data file flags as estimated on the full sample (and which would therefore contain look-ahead bias) are excluded. These eight variables are a subset of the newer predictors in \citet{goyal2024}, chosen because they are available monthly from 1926 and need no full-sample estimation; the choice was made before any forecasting results were produced. One of them, oil price changes (\texttt{wtexas}), is exactly zero in about 40\% of months, mostly before the 1980s when oil prices were administered (Figure~\ref{fig:audit} in Appendix~\ref{app:figures}), so its early observations carry little information.
+
+\paragraph{Timing.} All predictors are observed at the end of month $t$ and used to forecast the equity premium of month $t+1$. Because the consumer price index for month $t$ is only published during month $t+1$, inflation is lagged by one additional month, as in \citet{welch2008}. Table~\ref{tab:desc} reports descriptive statistics. The equity premium averages 0.68\% per month (about 8\% per year) with a standard deviation of 5.4\%. Figure~\ref{fig:eqprem} shows its history; Figures~\ref{fig:predictors} and \ref{fig:corr} in Appendix~\ref{app:figures} show the predictors and their correlations.
+
+\paragraph{Statistical properties.} Many predictors are highly persistent: 11 of the 22 have a first-order autocorrelation above 0.95, and for seven of them (including \texttt{dp}, \texttt{dy}, \texttt{bm}, \texttt{tbl} and \texttt{lty}) the augmented Dickey--Fuller test does not reject a unit root at the 10\% level (Table~\ref{tab:desc}, Figure~\ref{fig:eda}). Persistent predictors whose innovations are correlated with return shocks cause the small-sample bias of \citet{stambaugh1999}; I do not correct for this bias, which is one more reason to rely on out-of-sample rather than in-sample evidence. Returns themselves are almost serially uncorrelated ($\rho_1=0.08$) but have fat tails (excess kurtosis 9.3), as have stock variance, return dispersion, oil price changes and inflation (kurtosis 14--51). Fat tails are the usual motivation for robust loss functions such as the Huber loss in the machine-learning literature; all models here use squared-error loss, and Chapter~\ref{ch:discussion} discusses this choice. Several predictors are strongly correlated with each other (for example \texttt{dp}, \texttt{dy} and \texttt{bm}, or \texttt{tbl} and \texttt{lty}).
+
+\begin{table}[H]
+\centering\small
+\caption{Descriptive statistics, January 1927 to December 2023 (monthly)}\label{tab:desc}
+\resizebox{\textwidth}{!}{\input{tables/tab_descriptive.tex}}
+\par\medskip\footnotesize\raggedright
+Note: The equity premium is the S\&P 500 total return minus the risk-free rate. $\rho_1$: first-order autocorrelation; ADF $p$: augmented Dickey--Fuller $p$-value (constant, lags chosen by AIC). ``Classic'' are the \citet{welch2008} predictors; ``New'' are from \citet{goyal2024}.
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig23_eda_persistence.png}
+\caption[Persistence and fat tails of the predictors]{Lag-1 autocorrelation and excess kurtosis of the 22 predictors; the dashed orange line marks the equity premium.}\label{fig:eda}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig01_equity_premium.png}
+\caption[The US equity premium, 1927--2023]{US equity premium: 1-year and 10-year rolling means, both annualized. The dashed line marks the start of the out-of-sample period in January 1957.}\label{fig:eqprem}
+\end{figure}
+
+\section{Out-of-sample forecasting design}
+
+The design mimics a forecaster working in (pseudo-)real time: every forecast uses only data dated before the forecast month, but the data are the latest revised values rather than historical vintages (see Chapter~\ref{ch:discussion}). The 1957 start of the evaluation period is my own choice, which gives a long evaluation sample; \citet{rapach2010} start theirs in 1965, so results for a 1965 start are reported as a robustness check. The first 30 years (1927--1956) are used only for estimation. This yields 804 monthly out-of-sample forecasts per model, 103 of which fall in NBER recessions (the month of the business-cycle peak itself counts as an expansion month, the trough month as a recession month).
+
+\paragraph{Estimation window and re-estimation frequency.} In January of every year $Y$ from 1957 to 2023, the hyper-parameters of each model are chosen using all observations from January 1927 to December $Y-1$ (an expanding window). With these hyper-parameters fixed for the year, every model whose estimation is cheap is then \emph{re-fitted every month} on all observations before the forecast month: the historical average, kitchen-sink OLS, the univariate regressions and their combination, as in \citet{welch2008} and \citet{rapach2010}, and also ridge, lasso, elastic net, PCR and PLS. The random forest, gradient boosting and the neural network are fitted once in January on data up to December $Y-1$ and used for the twelve months of year $Y$, as in \citet{gu2020}. The remaining asymmetry, if anything, favors the benchmark. As a robustness check, all models are also estimated on a 30-year \emph{rolling} window (20 years for training and 10 years for validation).
+
+\paragraph{Hyper-parameter tuning.} Machine-learning models have tuning parameters (penalty strengths, tree depth, number of components, and so on) that must be chosen without looking at the forecast period. Within each estimation window, the last 120 months serve as a validation sample. Each candidate setting is fitted on the earlier part of the window, and the setting with the lowest mean squared error on the validation months is selected. Every preprocessing step is part of this fit: predictor standardization and, for PCR and PLS, the component loadings are estimated on the training part only, so no information from the validation block enters the candidate models. The selected model is then re-fitted on the full window. Because the validation sample always lies after the training sample, the procedure respects the time ordering of the data. The hyper-parameter grids are listed in Table~\ref{tab:grids} (Appendix~\ref{app:tables}).
+
+\paragraph{Benchmark.} The benchmark forecast is the prevailing historical average of the equity premium, $\bar r_{t+1} = \frac{1}{t}\sum_{s=1}^{t} r_s$, updated every month with all data available at the time.
+
+\section{Forecasting models}
+
+All models are special cases of $r_{t+1} = f(\mathbf{x}_t) + \varepsilon_{t+1}$, where $\mathbf{x}_t$ is the vector of predictors and $f$ is estimated by minimizing squared errors, possibly with a penalty.
+
+\begin{enumerate}
+\item \textbf{Univariate regressions and forecast combination (COMB).} For each predictor $j$, $r_{t+1}=\alpha_j+\beta_j x_{j,t}+\varepsilon_{t+1}$ is estimated by OLS. The univariate forecasts replicate \citet{welch2008}; their equal-weighted average is the combination forecast of \citet{rapach2010}.
+\item \textbf{Kitchen-sink OLS (OLS).} One regression on all predictors.
+\item \textbf{Ridge, lasso and elastic net.} Least squares on standardized predictors with an $L_2$ penalty $\lambda\|\beta\|_2^2$ \citep{hoerl1970}, an $L_1$ penalty $\lambda\|\beta\|_1$ \citep{tibshirani1996}, or a mix of both \citep{zou2005}. The penalty shrinks coefficients toward zero; the lasso can set them exactly to zero and thus selects predictors. With a large enough penalty, all three collapse to the historical average. The penalty strength (and, for the elastic net, the $L_1$ share of 0.1 or 0.5) is tuned.
+\item \textbf{Principal component regression (PCR).} The standardized predictors are summarized by their first $k\in\{1,\dots,5\}$ principal components, which are then used in an OLS regression. The components capture the largest common variation of the predictors, regardless of whether it is related to returns.
+\item \textbf{Partial least squares (PLS).} Like PCR, but the $k\in\{1,\dots,5\}$ components are chosen to have maximal covariance with the equity premium rather than maximal variance \citep{kelly2013}. PLS is the supervised counterpart of PCR and is part of the model set of \citet{gu2020}.
+\item \textbf{Random forest (RF).} The average of 300 regression trees, each grown on a bootstrap sample using a random subset of predictors at each split \citep{breiman2001}. Tree depth (1, 2, 4 or 6) and the share of predictors considered at each split (15\%, 33\% or 66\%) are tuned; leaves contain at least 10 observations.
+\item \textbf{Gradient-boosted regression trees (GBRT).} Trees are added sequentially, each fitted to the errors of the current ensemble, using XGBoost \citep{chen2016} with a learning rate of 0.01 and row and column subsampling of 70\%. Tree depth (1--3) and the number of trees (5--500) are tuned.
+\item \textbf{Neural network (NN).} A feed-forward network with two hidden layers of 32 and 16 ReLU units, implemented with scikit-learn's \texttt{MLPRegressor} and trained with the Adam optimizer \citep{kingma2015} (learning rate 0.001, mini-batches of 64 observations, at most 300 epochs) on standardized predictors and a standardized target. The $L_2$ weight penalty $\alpha$ is tuned between $10^{-3}$ and $10^{4}$; in scikit-learn the penalty term is $\tfrac{\alpha}{2n}\|W\|_2^2$, so its effect weakens as the window grows. Early stopping is chronological: the last 15\% of the rows of the training data are held out, and training stops when the loss on that block has not improved for 20 epochs. For the final forecasting model, the network is then re-trained from the same starting values on \emph{all} rows of the estimation window for the same number of mini-batch updates, so the most recent observations are not left out of the fit. The forecast is the average of five networks with different random starting values. The network is simpler than the ``NN2'' of \citet{gu2020}: it has no batch normalization, uses squared-error rather than Huber loss, and averages five instead of ten networks.
+\item \textbf{ML ensemble (ENS).} The simple average of the RF, GBRT and NN forecasts.
+\end{enumerate}
+
+\section{Statistical evaluation}
+
+Forecast accuracy is measured by the out-of-sample $R^2$ of \citet{campbell2008}:
+\begin{equation}
+R^2_{OS} = 1 - \frac{\sum_{t}(r_{t+1}-\hat r_{t+1})^2}{\sum_{t}(r_{t+1}-\bar r_{t+1})^2},
+\end{equation}
+where $\hat r_{t+1}$ is the model forecast. $R^2_{OS}>0$ means the model has a lower mean squared forecast error (MSFE) than the historical average. Statistical significance is assessed with the \citet{clark2007} MSFE-adjusted test, which is designed for nested models: under the null that the predictors have no forecasting power, the larger model's MSFE is inflated by the noise of estimating coefficients that are zero in population. The test corrects for this and is one-sided. Let $e_{1,t+1}=r_{t+1}-\bar r_{t+1}$ and $e_{2,t+1}=r_{t+1}-\hat r_{t+1}$ be the forecast errors of the benchmark and the model. The test regresses
+\begin{equation}
+f_{t+1} = e_{1,t+1}^2 - e_{2,t+1}^2 + (\bar r_{t+1}-\hat r_{t+1})^2
+\end{equation}
+on a constant and rejects the null of equal accuracy if the $t$-statistic of the constant is large and positive. Because the test is derived for nested parametric regressions, its application to tree ensembles and neural networks is only approximate; for them I regard $R^2_{OS}$ and the economic results as the primary evidence. Because the loss differential $f_{t+1}$ can be heteroskedastic and serially correlated, I also report a version with Newey--West HAC standard errors \citep{neweywest1987}, with $\lfloor 4(T/100)^{2/9}\rfloor = 6$ lags for $T=804$.
+
+\paragraph{Multiple testing.} Eleven models are tested in each predictor set, so some unadjusted $p$-values below 5\% are expected by chance. I therefore report Holm step-down adjusted $p$-values \citep{holm1979}, which control the family-wise error rate. The adjustment is applied to the ordinary and to the HAC $p$-values, first within each predictor set (11 tests) and then jointly across both sets (22 tests). Unadjusted $p$-values should be read as exploratory.
+
+As additional diagnostics I report $R^2_{OS}$ separately for NBER expansions and recessions \citep{rapach2010}, by decade, and over rolling 10-year windows. I also plot the cumulative difference in squared forecast errors (CDSFE) between the benchmark and each model, as in \citet{welch2008}. A rising CDSFE line means the model is outperforming during that period.
+
+\section{Economic evaluation}
+
+Following \citet{campbell2008}, \citet{marquering2004} and \citet{rapach2010}, I consider an investor with mean--variance preferences and relative risk aversion $\gamma=3$ who allocates wealth monthly between the S\&P 500 and Treasury bills. The weight on equities is
+\begin{equation}
+w_t = \frac{1}{\gamma}\,\frac{\hat r_{t+1}}{\hat\sigma^2_{t+1}}, \qquad 0 \le w_t \le 1.5,
+\end{equation}
+where $\hat\sigma^2_{t+1}$ is the sample variance of the equity premium over the previous 60 months. The constraints rule out short sales and limit leverage to 50\%. Investors borrow at the Treasury-bill rate when $w_t>1$ (no borrowing spread). The gross portfolio return is $r_{p,t+1} = r_{f,t+1} + w_t\,r_{t+1}$.
+
+\paragraph{Turnover and costs.} Turnover accounts for the drift of the weight during the month: before rebalancing, the equity weight has moved to $w^{+}_{t-1} = w_{t-1}(1+R_{m,t})/(1+R_{p,t})$, where $R_{m,t}$ and $R_{p,t}$ are the total returns of the index and of the portfolio, and turnover is $|w_t - w^{+}_{t-1}|$. The portfolio starts fully in Treasury bills, so the first allocation is charged as well. Proportional transaction costs $c$ per unit of turnover are subtracted from the monthly return, $r^{net}_{p,t+1} = r_{p,t+1} - c\,|w_t - w^{+}_{t-1}|$, before the mean and the variance of the return are computed.
+
+\paragraph{Performance measures.} Performance is measured by the certainty-equivalent return, $\text{CER} = \bar r_p - \tfrac{\gamma}{2}\hat\sigma^2_p$, annualized. I report the \emph{CER gain} ($\Delta$CER): the difference between the CER of the strategy based on a model's forecasts and that of the identical strategy based on the historical average. It can be read as the annual management fee the investor would pay to switch from the benchmark forecast to the model. I also report the annualized Sharpe ratio, average monthly turnover, maximum drawdown and a net CER gain with costs of 50 basis points per unit of turnover. Because 50 basis points is high for index futures or ETFs today, I also report the \emph{break-even cost}, the cost at which a model's $\Delta$CER falls to zero, and the full range from 0 to 100 basis points.
+
+\paragraph{Inference and robustness.} To judge whether an economic gain could be luck, I test the equality of the Sharpe ratio, of the CER before costs and of the CER after costs between each strategy and the benchmark strategy with a paired circular block bootstrap (blocks of six months, 5,000 replications, two-sided). This follows the idea of \citet{ledoit2008} but without their studentization and should be seen as approximate. I vary the leverage cap (100\% instead of 150\%, which also removes the borrowing assumption), the risk aversion ($\gamma=2$ and $5$) and the variance estimator (an exponentially weighted estimate with decay 0.94 instead of the 60-month sample variance), before and after costs; I evaluate the economic value over the sub-periods starting in 1990 and 2000; and I compare all strategies with passive buy-and-hold of the S\&P 500, which requires no forecast.
+
+\section{Interpreting the models}
+
+To understand what drives the forecasts, I record, at each annual (January) estimation, the chosen hyper-parameters, the lasso coefficients, the in-sample $R^2$ of each model and a measure of variable importance. Following \citet{gu2020}, a predictor's importance is the reduction in in-sample $R^2$ when that predictor is set to its sample mean while all others are held at their observed values. Negative importances are set to zero, and importances are normalized to sum to one within each model and year before they are averaged over years; years in which a model uses no predictor at all (as happens for the lasso) count as zero.
+
+\paragraph{Implementation.} All analyses are carried out in Python (pandas, scikit-learn, XGBoost, statsmodels). The full pipeline, including the rolling-window robustness check, takes about 40 minutes on a standard laptop. The code, a commented Jupyter notebook and a suite of automated tests (including a test that forecasts do not change when future data are altered) are available in the project repository.

@@ -1,0 +1,18 @@
+% !TEX root = ../main.tex
+\chapter{Additional Tables}\label{app:tables}
+
+\begin{table}[H]
+\centering\small
+\caption{Hyper-parameter grids and number of years in which the selected value lies at the edge of the grid}\label{tab:grids}
+\resizebox{\textwidth}{!}{\input{tables/tab_grids.tex}}
+\par\medskip\footnotesize\raggedright
+Note: For each model the edge reported is the one that corresponds to the strongest shrinkage (maximum penalty) or the simplest model (minimum depth, components or trees), except the elastic-net $L_1$ share and the share of predictors per split, for which the lower value is shown. The lasso and elastic-net penalties never reach their grid maximum because all coefficients are already zero at smaller values. Hyper-parameters are chosen in January of each year; the penalized regressions, PCR and PLS are then re-fitted every month with these values.
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Net CER gain (percentage points per year) for transaction costs of 0, 2, 5, 10, 15, 25, 35, 50, 75 and 100 basis points}\label{tab:costs}
+\resizebox{\textwidth}{!}{\input{tables/tab_costs.tex}}
+\par\medskip\footnotesize\raggedright
+Note: Base investor specification; both the model-based and the benchmark strategies pay the stated cost per unit of turnover.
+\end{table}

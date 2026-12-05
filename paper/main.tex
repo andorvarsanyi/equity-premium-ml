@@ -1,0 +1,75 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Can Machine Learning Predict the Equity Premium?
+% Andor Varsanyi, MSc Banking and Finance, ZHAW School of Management and Law
+%
+% Layout: ZHAW thesis template by Matteo Delucchi and others
+% (https://github.com/matteodelucchi/ZHAW_thesis-template), license CC BY-NC-SA 3.0,
+% based on the Masters/Doctoral Thesis template from LaTeXTemplates.com.
+%
+% Build:  python make_tables.py   (writes tables/*.tex from ../results/tables/*.csv)
+%         latexmk -pdf -jobname=paper main.tex
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[
+    11pt,
+    oneside,                   % one-sided layout (screen reading)
+    english,
+    onehalfspacing,
+    liststotoc,
+    parskip,
+    headsepline,
+    consistentlayout,
+]{MastersDoctoralThesis}
+
+\input{preamble}
+
+%----------------------------------------------------------------------------------------
+% DOCUMENT INFORMATION
+%----------------------------------------------------------------------------------------
+\thesistitle{Can Machine Learning Predict the Equity Premium?}
+\newcommand{\tsubtitle}{An Out-of-Sample Comparison of Linear, Penalized and Nonlinear Models, 1957--2023}
+\thesisdate{December 2026}
+\keywords{equity premium, return predictability, machine learning, out-of-sample forecasting, forecast combination, market timing}
+\author{Andor Varsanyi}
+\studyprogram{MSc Banking and Finance}
+\university{Zurich University of Applied Sciences}
+\universitygerman{Zürcher Hochschule für Angewandte Wissenschaften}
+\unversityabbr{ZHAW}
+\department{School of Management and Law}
+\universitylink{https://www.zhaw.ch/en/university/}
+
+\AtBeginDocument{
+\hypersetup{pdftitle=\ttitle}
+\hypersetup{pdfauthor=\authorname}
+\hypersetup{pdfkeywords=\keywordnames}
+}
+
+\begin{document}
+\frontmatter
+\pagestyle{plain}
+
+\include{Front/titlepage}
+\let\cleardoublepage\clearpage
+\include{Front/imprint}
+\include{Front/abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\pagestyle{thesis}
+
+\include{Chapters/Chapter1_Introduction}
+\include{Chapters/Chapter2_Methods}
+\include{Chapters/Chapter3_Results}
+\include{Chapters/Chapter4_Discussion}
+
+\appendix
+\include{Appendices/AppendixA_Tables}
+\include{Appendices/AppendixB_Figures}
+
+\bibliography{references}
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\end{document}

@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Classic predictors (14)} & \multicolumn{3}{c}{Extended predictors (22)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & $R^2_{OS}$ & Expansion & Recession & $R^2_{OS}$ & Expansion & Recession \\
+\midrule
+OLS kitchen sink & $-8.75$ & $-9.05$ & $-7.95$ & $-12.99^{*}$ & $-14.07$ & $-10.04$ \\
+Forecast combination & $0.58^{***}$ & $0.40$ & $1.08$ & $0.56^{***}$ & $0.42$ & $0.94$ \\
+Ridge & $-0.42$ & $0.10$ & $-1.82$ & $-1.53$ & $-1.70$ & $-1.06$ \\
+Lasso & $-1.13$ & $0.15$ & $-4.61$ & $-2.36$ & $-1.66$ & $-4.26$ \\
+Elastic net & $-1.20$ & $0.10$ & $-4.75$ & $-2.46$ & $-1.84$ & $-4.17$ \\
+Principal components & $-0.79^{**}$ & $-1.73$ & $1.77$ & $-0.67$ & $-1.09$ & $0.48$ \\
+Partial least squares & $-3.71$ & $-3.81$ & $-3.44$ & $-3.77$ & $-4.20$ & $-2.58$ \\
+Random forest & $-0.78$ & $-0.76$ & $-0.84$ & $-1.61$ & $-0.66$ & $-4.22$ \\
+Gradient boosting & $-4.03$ & $-0.80$ & $-12.84$ & $-3.18$ & $-1.30$ & $-8.31$ \\
+Neural network & $-8.94$ & $-6.41$ & $-15.87$ & $0.62^{**}$ & $0.57$ & $0.73$ \\
+ML ensemble & $-2.86$ & $-1.27$ & $-7.22$ & $-0.81$ & $0.04$ & $-3.14$ \\
+\bottomrule
+\end{tabular}

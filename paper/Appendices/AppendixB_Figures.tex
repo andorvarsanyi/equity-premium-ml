@@ -1,0 +1,62 @@
+% !TEX root = ../main.tex
+\chapter{Additional Figures}\label{app:figures}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig24_forecast_distribution.png}
+\caption[Distribution of the out-of-sample forecasts]{Distribution of the annualized out-of-sample forecasts of each model, classic predictors. Boxes show quartiles and whiskers the 1st and 99th percentiles; more extreme forecasts are visible in Figure~\ref{fig:forecasts}.}\label{fig:fcdist}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig09_forecasts.png}
+\caption[Out-of-sample forecasts over time]{Out-of-sample forecasts (annualized) of each model versus the historical average, classic predictors.}\label{fig:forecasts}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig02_predictors.png}
+\caption[The 22 predictor variables]{The 22 predictor variables, 1927--2023. Grey bands: NBER recessions.}\label{fig:predictors}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig03_correlation.png}
+\caption{Correlation matrix of the predictors.}\label{fig:corr}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig10_rolling_r2.png}
+\caption{Rolling 10-year out-of-sample $R^2$, classic predictors.}\label{fig:rolling}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig11_decade_heatmap.png}
+\caption[Out-of-sample $R^2$ by decade]{Out-of-sample $R^2$ by decade, classic predictors. The 1950s contain only 1957--1959 and the 2020s only 2020--2023.}\label{fig:decade}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig16_hyperparameters.png}
+\caption[Selected hyper-parameters over time]{Hyper-parameters selected on the validation window at each annual re-estimation, classic predictors.}\label{fig:hyper}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig14_importance_over_time.png}
+\caption[Random-forest variable importance over time]{Random forest: share of variable importance of the eight most important predictors at each re-estimation, extended predictor set.}\label{fig:imptime}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig21_data_audit.png}
+\caption[Data audit: exactly-zero values by decade]{Data audit: share of months with an exactly-zero value, by decade and predictor, 1920s to 2020s. Grey cells: no data in the raw file for that decade (the modeling sample starts in 1927, when all predictors are available). Oil price changes (\texttt{wtexas}) are zero in about 40\% of months.}\label{fig:audit}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig20_drawdowns.png}
+\caption[Drawdowns of the strategies]{Drawdowns of buy-and-hold and of the model-based strategies, extended predictors.}\label{fig:drawdowns}
+\end{figure}

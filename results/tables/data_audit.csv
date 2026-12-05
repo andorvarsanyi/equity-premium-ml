@@ -1,0 +1,23 @@
+predictor,label,first,last,n_obs,n_missing_1927_2023,n_exact_zero,share_zero_%
+dp,Dividend-price ratio,1871-01,2023-12,1836,0,0,0.0
+dy,Dividend yield,1871-02,2023-12,1835,0,0,0.0
+ep,Earnings-price ratio,1871-01,2023-12,1836,0,0,0.0
+de,Dividend payout,1871-01,2023-12,1836,0,4,0.2178649237472767
+svar,Stock variance,1885-02,2023-12,1667,0,4,0.23995200959808036
+bm,Book-to-market,1921-03,2023-12,1234,0,0,0.0
+ntis,Net equity expansion,1926-12,2023-12,1165,0,0,0.0
+tbl,T-bill rate,1920-01,2023-12,1248,0,0,0.0
+lty,Long-term yield,1919-01,2023-12,1260,0,0,0.0
+ltr,Long-term return,1926-01,2023-12,1176,0,5,0.4251700680272109
+tms,Term spread,1920-01,2023-12,1248,0,1,0.08012820512820512
+dfy,Default yield spread,1919-01,2023-12,1260,0,0,0.0
+dfr,Default return spread,1926-01,2023-12,1176,0,9,0.7653061224489796
+infl,Inflation,1913-03,2023-12,1330,0,282,21.203007518796994
+avgcor,Avg. stock correlation,1926-03,2023-12,1174,0,0,0.0
+dtoy,Dow to 52-week high,1926-01,2023-12,1176,0,0,0.0
+dtoat,Dow to all-time high,1926-01,2023-12,1176,0,0,0.0
+skvw,Avg. stock skewness,1926-07,2023-12,1170,0,0,0.0
+tail,Tail risk,1926-07,2023-12,1170,0,0,0.0
+rdsp,Return dispersion,1926-07,2023-12,1170,0,0,0.0
+wtexas,Oil price change,1926-01,2023-12,1176,0,470,39.965986394557824
+lzrt,Illiquidity,1926-01,2023-12,1176,0,0,0.0

@@ -1,0 +1,20 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Classic predictors} & \multicolumn{4}{c}{Extended predictors} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Model & Expanding & Rolling & vs.\ rolling HA & CW $p$ & Expanding & Rolling & vs.\ rolling HA & CW $p$ \\
+\midrule
+Historical average & $0.00$ & $-0.46$ & $0.00$ & -- & $0.00$ & $-0.46$ & $0.00$ & -- \\
+OLS kitchen sink & $-8.75$ & $-6.72$ & $-6.23$ & 0.01 & $-12.99$ & $-18.14$ & $-17.59$ & 0.00 \\
+Forecast combination & $0.58$ & $0.26$ & $0.72$ & 0.01 & $0.56$ & $0.30$ & $0.76$ & 0.00 \\
+Ridge & $-0.42$ & $-0.25$ & $0.21$ & 0.02 & $-1.53$ & $-0.42$ & $0.05$ & 0.01 \\
+Lasso & $-1.13$ & $-0.73$ & $-0.26$ & 0.06 & $-2.36$ & $-4.29$ & $-3.81$ & 0.50 \\
+Elastic net & $-1.20$ & $-1.27$ & $-0.80$ & 0.11 & $-2.46$ & $-4.46$ & $-3.98$ & 0.50 \\
+Principal components & $-0.79$ & $-1.61$ & $-1.14$ & 0.03 & $-0.67$ & $-2.06$ & $-1.58$ & 0.11 \\
+Partial least squares & $-3.71$ & $-5.11$ & $-4.62$ & 0.05 & $-3.77$ & $-6.52$ & $-6.03$ & 0.03 \\
+Random forest & $-0.78$ & $-1.40$ & $-0.93$ & 0.19 & $-1.61$ & $-1.12$ & $-0.65$ & 0.16 \\
+Gradient boosting & $-4.03$ & $-0.50$ & $-0.04$ & 0.09 & $-3.18$ & $-1.65$ & $-1.18$ & 0.40 \\
+Neural network & $-8.94$ & $-3.08$ & $-2.60$ & 0.32 & $0.62$ & $-2.59$ & $-2.12$ & 0.07 \\
+ML ensemble & $-2.86$ & $-0.97$ & $-0.50$ & 0.16 & $-0.81$ & $-0.65$ & $-0.19$ & 0.09 \\
+\bottomrule
+\end{tabular}

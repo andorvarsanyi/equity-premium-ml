@@ -1,0 +1,238 @@
+% !TEX root = ../main.tex
+\chapter{Results}\label{ch:results}
+
+\section{Replication: univariate predictors}
+
+Table~\ref{tab:uni} and Figure~\ref{fig:isoos} show the univariate results. In sample, five of the 22 predictors have a conventional $t$-statistic above 1.96 in absolute value (dividend yield, book-to-market, net equity expansion, return dispersion and oil price changes). With Newey--West HAC standard errors (12 lags), which are robust to heteroskedasticity and to serial correlation in the regression scores, only the T-bill rate is above 1.96 ($t=-2.03$, against $-1.92$ with conventional standard errors), and book-to-market falls to 1.64. HAC standard errors do not correct the small-sample bias that persistent predictors create \citep{stambaugh1999}, and I apply no test designed for persistent regressors, so even these in-sample statistics are likely to overstate the evidence. Out of sample, 14 of the 22 predictors have a negative $R^2_{OS}$. The book-to-market ratio, which has one of the highest in-sample $R^2$ values (0.60\%), has the worst out-of-sample performance of all ($R^2_{OS}=-2.59\%$). The valuation ratios (\texttt{dp}, \texttt{dy}, \texttt{ep}, \texttt{bm}) all fail; the dividend yield even has a nominally significant Clark--West $p$-value (0.04) despite a negative $R^2_{OS}$. The few positive values are small, at most 0.44\% for average stock correlation; the next largest (0.28--0.30\%) come from the T-bill rate, the default yield spread and the distance of the Dow Jones index to its all-time high (\texttt{dtoat}). The CDSFE plots in Figure~\ref{fig:cdsfe_uni} show the same pattern as \citet{welch2008}: periods of apparent outperformance, notably for valuation ratios before the 1990s, are followed by long and severe reversals. With data up to 2023, the main conclusion of \citet{welch2008} and \citet{goyal2024} therefore replicates.
+
+\begin{table}[H]
+\centering\small
+\caption{Univariate predictive regressions}\label{tab:uni}
+\resizebox{\textwidth}{!}{\input{tables/tab_univariate.tex}}
+\par\medskip\footnotesize\raggedright
+Note: In-sample results come from full-sample OLS regressions of $r_{t+1}$ on $x_{j,t}$; $t$ is the conventional and $t_{HAC}$ the Newey--West (12 lags) $t$-statistic. $R^2_{OS}$ is relative to the historical average; CW $p$ is the one-sided Clark--West $p$-value. Stars: $^{*}$ 10\%, $^{**}$ 5\%, $^{***}$ 1\%. The last eight predictors are the newer variables from \citet{goyal2024}.
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig04_is_vs_oos_univariate.png}
+\caption[In-sample versus out-of-sample fit of univariate predictors]{In-sample versus out-of-sample $R^2$ of the 14 classic univariate predictors.}\label{fig:isoos}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig05_cdsfe_univariate.png}
+\caption[Cumulative performance of univariate predictors]{Cumulative difference in squared forecast errors (historical average minus model) for univariate predictors, 1957--2023. Rising segments indicate that the predictor outperforms the historical average.}\label{fig:cdsfe_uni}
+\end{figure}
+
+\section{Main results: machine-learning models}
+
+Table~\ref{tab:acc} and Figure~\ref{fig:r2bars} present the central result. \textbf{With the 14 classic predictors, no machine-learning model beats the historical average out of sample}: $R^2_{OS}$ ranges from $-0.42\%$ (ridge) to $-8.94\%$ (neural network). \textbf{With the 22 predictors, one does}: the neural network reaches $R^2_{OS}=0.62\%$, while all other machine-learning models remain negative, from $-0.67\%$ (PCR) to $-3.77\%$ (PLS). The kitchen-sink regression is worst among the linear models ($-8.75\%$ and $-12.99\%$), confirming \citet{welch2008}.
+
+The \textbf{forecast combination}, a simple average of univariate regressions rather than a machine-learning method, has a positive $R^2_{OS}$ of 0.58\% and 0.56\% in the two predictor sets, with Clark--West $p$-values of 0.006 and 0.003 (0.010 and 0.005 with HAC standard errors). Its size is close to that reported by \citet{rapach2010} for an earlier sample, and it is stable across evaluation windows (0.57--0.60\% for 1965--2023 and 1965--2021, Table~\ref{tab:rob}) and across variants of the combination (median 0.60\% and 0.31\%, trimmed mean 0.63\% and 0.46\% for the classic and extended sets).
+
+How strong is this evidence once the number of tests is taken into account? Table~\ref{tab:inf} reports Holm-adjusted $p$-values. Within each predictor set, the combination's adjusted $p$-value is 0.069 (classic) and 0.028 (extended) based on the ordinary test, and 0.105 and 0.059 based on the HAC test. Adjusting jointly across all 22 model and predictor-set comparisons gives 0.132 and 0.057 (0.201 and 0.118 with HAC). The combination is therefore significant at the 10\% level in most, but not all, of these corrections and at the 5\% level only in one; the result is best read as suggestive evidence of a small gain, not as a strong rejection of the benchmark. The 22-predictor neural network is weaker in this respect: its unadjusted $p$-value is 0.042 (0.062 with HAC), but its Holm-adjusted $p$-value is 0.42 within the set and 0.80 jointly. By the standard of the multiple-testing corrections, its positive $R^2_{OS}$ cannot be distinguished from luck.
+
+\begin{table}[H]
+\centering\small
+\caption{Out-of-sample $R^2$ (\%) relative to the historical average, 1957--2023}\label{tab:acc}
+\resizebox{\textwidth}{!}{\input{tables/tab_accuracy.tex}}
+\par\medskip\footnotesize\raggedright
+Note: Stars on $R^2_{OS}$ refer to the unadjusted one-sided \citet{clark2007} test (see Table~\ref{tab:inf} for HAC and Holm versions): $^{*}$ 10\%, $^{**}$ 5\%, $^{***}$ 1\%. Expansion and Recession report $R^2_{OS}$ computed over NBER expansion months (701) and recession months (103).
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Significance of the out-of-sample comparison with the historical average}\label{tab:inf}
+\resizebox{\textwidth}{!}{\input{tables/tab_inference.tex}}
+\par\medskip\footnotesize\raggedright
+Note: One-sided $p$-values. CW: \citet{clark2007} test with the ordinary standard error; HAC: Newey--West standard error (6 lags). Holm: Holm step-down adjustment of the CW $p$-values over the eleven models of each predictor set; Holm-HAC: the same adjustment applied to the HAC $p$-values. Joint adjustments over all 22 tests are reported in the text.
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig06_r2oos_models.png}
+\caption{Out-of-sample $R^2$ by model and predictor set.}\label{fig:r2bars}
+\end{figure}
+
+Three further observations stand out. First, \emph{adding predictors does not help in general}. Moving from 14 to 22 predictors lowers $R^2_{OS}$ for OLS ($-8.75\%$ to $-12.99\%$), ridge, lasso, elastic net and the random forest, and leaves the combination and PLS almost unchanged; the neural network (from $-8.94\%$ to $0.62\%$), gradient boosting, PCR and the ensemble improve. The swing of more than nine percentage points for the network shows how unstable its results are: with the classic predictors its forecasts occasionally explode (an annualized forecast of $-110\%$ in April 2009, Figure~\ref{fig:forecasts} in Appendix~\ref{app:figures}), whereas with the larger set the validation step selects a strong weight penalty in most years and the forecasts stay in a much narrower range (Figure~\ref{fig:fcdist}). Second, supervised dimension reduction does not repair unsupervised dimension reduction: PLS is clearly worse than PCR in both sets ($-3.71\%$ and $-3.77\%$), because components chosen for their covariance with past returns fit the estimation sample more closely (in-sample $R^2$ of 2.9\% and 3.7\%, against 1.4\% and 1.0\% for PCR) and extrapolate less well. Third, PCR has a significant unadjusted Clark--West test with the classic set ($p=0.035$) even though its $R^2_{OS}$ is negative, and the result does not survive the Holm correction ($p=0.35$). It should not be read as a forecasting success: the test asks whether the predictors carry \emph{some} information in population, and here that information is too weak relative to estimation error for the forecasts to beat the benchmark in practice.
+
+Figure~\ref{fig:cdsfe_models} shows when the models win and lose. The combination forecast improves steadily but slowly, mainly before 2000. The penalized linear models stay close to zero for long periods, because they frequently shrink to the historical average, and then lose during the 2008 financial crisis and around 2020. The tree-based models and, with the classic predictors, the neural network lose most of their ground in a few volatile episodes, above all 2008--2009. The 22-predictor neural network follows a different path: it loses in the first years of the sample (1957--1959), gains gradually through the 1960s to the 1980s, loses again in the 1990s, gains in the 2000s and 2010s and loses in the 2020s (Figure~\ref{fig:decade} and Table~\ref{tab:rob}, where its $R^2_{OS}$ from 1965 is 0.97\%). Figure~\ref{fig:forecasts} (Appendix~\ref{app:figures}) shows that the forecasts of the flexible models swing between strongly positive and strongly negative values, especially in turbulent markets, while the combination forecast stays within a narrow band around the historical mean.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig07_cdsfe_models.png}
+\caption[Cumulative performance of the forecasting models]{Cumulative difference in squared forecast errors (historical average minus model), by model and predictor set.}\label{fig:cdsfe_models}
+\end{figure}
+
+\paragraph{Business cycle and stability over time.} Consistent with \citet{rapach2010} and \citet{henkel2011}, the combination forecast performs better in recessions ($R^2_{OS}=1.08\%$ with the classic set) than in expansions (0.40\%), and PCR is clearly positive in recessions (1.77\%) but negative in expansions ($-1.73\%$) (Table~\ref{tab:acc}, Figure~\ref{fig:cycle}). The 22-predictor neural network is positive in both regimes (0.57\% and 0.73\%). The other machine-learning models are mostly negative in both regimes; ridge, lasso and elastic net are marginally positive in expansions with the classic set (0.10--0.15\%), and PCR is positive in recessions in both sets. Gradient boosting has its largest loss in recessions ($-12.84\%$ versus $-0.80\%$ in expansions), and so does the neural network with the classic predictors ($-15.87\%$ versus $-6.41\%$). Performance is also unstable over time (Figures~\ref{fig:rolling} and \ref{fig:decade} in Appendix~\ref{app:figures}). With the classic predictors, the ML ensemble beats the benchmark only in the 1980s (3.1\%) and loses heavily in the 2000s ($-13.2\%$); the neural network loses 32.4\% in the 2000s. The combination's decade-by-decade results stay between $-1.9\%$ and 2.3\%, a much narrower range than that of the neural network or gradient boosting.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig08_business_cycle.png}
+\caption[Out-of-sample $R^2$ over the business cycle]{Out-of-sample $R^2$ in NBER expansions and recessions (classic predictors).}\label{fig:cycle}
+\end{figure}
+
+\section{Why the models fail: inside the black box}
+
+Figure~\ref{fig:traintest} compares each model's average in-sample $R^2$ across the 67 January estimations with its out-of-sample $R^2$. The gap grows with model flexibility. With the classic predictors the random forest explains on average 7.5\% of the variance of returns in its estimation sample, OLS 5.2\%, the neural network 4.8\% and gradient boosting 4.5\%; with the extended set the random forest reaches 10.0\%, OLS 8.3\% and gradient boosting 8.0\%. Yet all of them lose to the historical average out of sample. The penalized linear models and PCR have in-sample $R^2$ values of only about 1--2\%, and also smaller out-of-sample losses. This is the classic overfitting problem: with a predictable share of monthly returns that is probably below 1\%, a flexible model mostly fits noise.
+
+The neural network illustrates a second failure mode. With the classic predictors, the validation step selects a weight penalty of at least 100 in 31 of the 67 years; in the other 36 years the network's forecasts become extremely volatile (standard deviation of the annualized forecast 15.9\%, against 3.4\% in the strongly penalized years and 1.1\% for the historical average), and these 36 years account for 89\% of its cumulative squared-error loss. With the extended predictors a penalty of at least 100 is selected in 47 years, the standard deviation of its forecasts is 5.0\%, and the network does not suffer from this problem. Whether the network fails or succeeds therefore depends largely on how often the validation sample happens to favor a weak penalty, which is not something a forecaster controls.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig15_train_vs_test.png}
+\caption[In-sample versus out-of-sample $R^2$ of the models]{Average in-sample $R^2$ across estimation windows versus out-of-sample $R^2$ (classic predictors).}\label{fig:traintest}
+\end{figure}
+
+The validation procedure detects overfitting, at least partly. Figure~\ref{fig:lasso} shows that the lasso drops \emph{all} predictors, reproducing the historical average exactly, in 36 of the 67 years (in both predictor sets). With the extended set it keeps at least one predictor in 31 years, namely 1957--61, 1966--79, 1984--85, 1991--96, 2006--08 and 2020, and book-to-market is the variable it selects most often (29 of 67 years). The other models frequently choose the most conservative setting in their grid (Table~\ref{tab:grids}, Figure~\ref{fig:hyper}): with the classic predictors, the ridge penalty reaches its maximum of $10^7$, which is practically the historical average, in 15 of 67 years; the neural network's weight penalty reaches the new maximum of $10^4$ in 11 years; the shallowest random forest (depth 1) is chosen in 39 years; the smallest number of boosting rounds (5) in 19 years; and one component in 30 years for PCR and 35 years for PLS. These settings mimic the benchmark, so widening the grids further would mostly replicate the historical average; this is in itself an indication that there is little to learn. In other words, the data repeatedly pull the machine-learning models back toward the benchmark. When the validation sample happens to contain a spurious pattern, however, the models are allowed to become flexible, and that is when they produce the large errors.
+
+PCR deserves a separate comment. With the classic predictors its average annualized forecast is only 1.7\%, against 8.6\% for the historical average (Figure~\ref{fig:fcdist}), and it selects one principal component in 30 of 67 years. The first component is dominated by the highly correlated valuation ratios. Their level differs strongly between subperiods, and \citet{lettau2008} document shifts in the mean of valuation ratios, including one in the mid-1950s and one in the 1990s. Because the expanding window always contains the 1927--1956 data, the first shift already affects the forecasts at the start of the evaluation: PCR's annualized forecasts average $-1.6\%$ over 1957--1973 and are mostly between $-3\%$ and $+1\%$ (Figure~\ref{fig:forecasts}), and its worst decade is the 1950s ($R^2_{OS}=-19.5\%$ for 1957--1959, Figure~\ref{fig:decade}), ahead of the 1990s ($-10.9\%$). A rolling window should help if this explanation is right. Table~\ref{tab:rolling} shows that it does not help PCR: with a 30-year rolling window its $R^2_{OS}$ relative to the paper's benchmark is $-1.61\%$ and $-2.06\%$, worse than with the expanding window. The result is consistent with structural change in the predictors but does not prove it, and I did not test the mechanism directly.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig12_lasso_coefficients.png}
+\caption[Lasso coefficients over time]{Lasso coefficients (on standardized predictors) chosen at each annual re-estimation, extended predictor set.}\label{fig:lasso}
+\end{figure}
+
+Variable importance (Figure~\ref{fig:importance}) differs sharply across models. The lasso relies mostly on book-to-market. The random forest and gradient boosting rely on return dispersion, the dividend payout ratio and net equity expansion. The neural network spreads importance more evenly, with book-to-market, return dispersion and oil price changes on top. Importance also shifts over time: in the random forest, the share of return dispersion rises from 15\% in 1957--1979 to 28\% after 2000 (Figure~\ref{fig:imptime}, Appendix~\ref{app:figures}). This lack of agreement between models, and over time, is itself a sign that there is no strong and stable signal to discover. The importance measure is in-sample and therefore partly reflects overfitting; out-of-sample attribution such as SHAP values would be a natural extension.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig13_variable_importance.png}
+\caption[Variable importance by model]{Variable importance (share of in-sample $R^2$ lost when a predictor is set to its mean), normalized within each year and then averaged over the 67 re-estimations; extended predictor set. Years in which a model uses no predictor count as zero; the lasso uses at least one predictor in only 31 years, so its bars sum to about 46\% rather than 100\%.}\label{fig:importance}
+\end{figure}
+
+\section{Economic value}
+
+Table~\ref{tab:econ} and Figure~\ref{fig:cer} report the asset-allocation results relative to the historical-average strategy. Four findings emerge.
+
+First, the forecast combination yields a CER gain of 0.74 (classic) and 0.68 (extended) percentage points per year. Because it trades little (about 5.5\% of the portfolio per month), the gain stays positive after 50 bp transaction costs (0.58 and 0.52) and even at 100 bp (0.42 and 0.35; Figure~\ref{fig:costs}, Table~\ref{tab:costs}); its break-even cost is above 200 bp (Table~\ref{tab:be}). The gain is, however, not statistically significant: the bootstrap $p$-values are 0.16 and 0.10 before costs and 0.26 and 0.21 after costs.
+
+Second, the 22-predictor neural network has the largest CER gain of all strategies: 1.81 points before and 0.55 after 50 bp costs, with a Sharpe ratio of 0.52 against 0.42 for the benchmark strategy and a maximum drawdown of $-35.5\%$ against $-66.0\%$. Its break-even cost is 72 bp. None of these differences is statistically significant either (bootstrap $p$-values of 0.18 for the CER gain, 0.69 after costs and 0.16 for the Sharpe ratio). The same network with the classic predictors \emph{loses} 1.69 points before costs.
+
+Third, most other machine-learning models have negative CER gains in both sets, in line with their negative $R^2_{OS}$. Small positive gains before costs appear for ridge and gradient boosting (0.06--0.21), for the ensemble with the extended set (0.87) and for the kitchen-sink OLS with the extended set (0.88), but they turn negative after costs, except the ensemble's (0.17). The lasso and the elastic net have significantly \emph{lower} CER and Sharpe ratios than the benchmark strategy with the classic set (CER $p=0.07$ and 0.02).
+
+Fourth, the gains are concentrated in particular periods (Table~\ref{tab:subecon}). Evaluated from 1990 onward, the combination \emph{loses} against the benchmark strategy ($-0.33$ and $-0.12$ before costs), and the neural network's gain after costs is about zero ($-0.09$); from 2000 onward both are positive again, and the neural network's gain is large (3.28 points before and 2.40 after costs).
+
+\begin{table}[H]
+\centering\small
+\caption{Economic value for a mean--variance investor ($\gamma=3$), 1957--2023}\label{tab:econ}
+\resizebox{\textwidth}{!}{\input{tables/tab_economic.tex}}
+\par\medskip\footnotesize\raggedright
+Note: $\Delta$CER is the annualized certainty-equivalent return gain (percentage points) relative to the same strategy using the historical-average forecast; $\Delta$CER$_{net}$ assumes 50 bp transaction costs per unit of turnover. SR: annualized Sharpe ratio; TO: average monthly turnover (\%); MDD: maximum drawdown (\%). Values in brackets are CER levels (\% per year).
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig19_cer_gains.png}
+\caption[Certainty-equivalent return gains]{Annual certainty-equivalent return gains relative to the historical-average strategy (classic predictors).}\label{fig:cer}
+\end{figure}
+
+The mechanism behind the neural network's gain is visible in the portfolio weights of the extended set (Figure~\ref{fig:weights}). The network produces negative forecasts in some turbulent months, for example in early 1974, in late 2008 and 2009, and in April 2020; in 54 months, ten of them in 2008--2009, its equity weight is zero. The no-short-sale constraint turns them into a zero equity weight, which takes the investor out of the market during parts of the crashes and explains the shallower drawdowns (Figure~\ref{fig:drawdowns} in Appendix~\ref{app:figures}). A squared-error loss penalizes such extreme forecasts heavily, whereas the investor only cares that the weight was zero. The benefit comes at a price: the network turns over about 24\% of the portfolio per month, against 2.8\% for the benchmark strategy and 5.5\% for the combination.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig17_portfolio_weights.png}
+\caption[Equity weights implied by four forecasts]{Equity weights of the mean--variance investor implied by four forecasts (extended predictors).}\label{fig:weights}
+\end{figure}
+
+\paragraph{Transaction costs.} A cost of 50 bp per unit of turnover is conservative for index futures or ETFs today, so I report the whole range (Figure~\ref{fig:costs}, Tables~\ref{tab:costs} and~\ref{tab:be}). With the extended set, the neural network breaks even at 72 bp, the ensemble at 62 bp, the kitchen-sink OLS at 27 bp and gradient boosting at 24 bp. Within a band of 2--10 bp, typical of modern index futures and ETFs, the neural network keeps a net gain of 1.76 to 1.56 points. For the machine-learning models with the classic predictors the gain is not positive even without costs, except for ridge and gradient boosting. The combination is unaffected by plausible costs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig22_cost_sensitivity.png}
+\caption[Net CER gain as a function of transaction costs]{Net CER gain relative to the historical-average strategy as a function of transaction costs. The blue band marks 2--10 bp; diamonds mark the break-even cost of the neural network and the ensemble (the combination does not break even within 200 bp).}\label{fig:costs}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Break-even transaction costs and bootstrap tests of economic gains}\label{tab:be}
+\resizebox{\textwidth}{!}{\input{tables/tab_breakeven.tex}}
+\par\medskip\footnotesize\raggedright
+Note: BE: transaction cost (basis points) at which $\Delta$CER relative to the historical-average strategy is zero; ``none'': no gain even without costs; $>200$: still positive at 200 bp. SR: annualized Sharpe ratio before costs (benchmark strategy: 0.42). SR $p$, $\Delta$CER $p$, net $p$: two-sided $p$-values for the equality of the Sharpe ratio, the CER before costs and the CER after 50 bp costs with those of the benchmark strategy (paired circular block bootstrap with six-month blocks, approximate).
+\end{table}
+
+\paragraph{Comparison with passive investing.} The gains above are measured against the historical-average strategy, which is a weak benchmark: with a 150\% leverage cap and a 60-month variance it sits at the maximum equity weight in 47\% of months, including before several crashes, and ends up with a lower CER (6.82\%), a lower Sharpe ratio (0.42) and a deeper drawdown ($-66.0\%$) than simply holding the S\&P 500 (7.79\%, 0.47 and $-50.2\%$; Table~\ref{tab:strat}). The combination strategy (CER 7.56\% and 7.50\%) does not reach buy-and-hold, even with leverage capped at 100\% (7.65\% and 7.69\%). The 22-predictor neural network does: its CER is 8.63\% (8.27\% with leverage capped at 100\%), with a Sharpe ratio of 0.52 and a maximum drawdown of $-35.5\%$ ($-29.8\%$ capped). After 50 bp costs its CER falls to 7.20\% (7.40\% capped), below buy-and-hold, which has no trading costs; it beats buy-and-hold only for costs below about 29 bp (27 bp capped). Figure~\ref{fig:riskreturn} shows the strategies in mean--standard-deviation space, and Figure~\ref{fig:wealth} shows the wealth paths. Before costs, \$1 invested in 1957 grows to \$1,813 with the 22-predictor neural network, \$998 with the combination, \$891 with the historical-average strategy and \$776 with buy-and-hold. After 50 bp costs the figures are \$700, \$800 and \$797 for the three active strategies.
+
+\begin{table}[H]
+\centering\small
+\caption{Strategies compared with passive buy-and-hold, 1957--2023, before transaction costs}\label{tab:strat}
+\resizebox{\textwidth}{!}{\input{tables/tab_strategies.tex}}
+\par\medskip\footnotesize\raggedright
+Note: CER, mean return and volatility in \% per year; SR: Sharpe ratio; MDD: maximum drawdown (\%); TO: monthly turnover (\%). ``max 150\%'' and ``max 100\%'' give the cap on the equity weight; HA is shown once because the benchmark does not depend on the predictor set.
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig25_risk_return.png}
+\caption[Risk and return of the strategies]{Annualized return and volatility of the strategies before costs (extended predictors, leverage cap 150\%); marker size is proportional to monthly turnover.}\label{fig:riskreturn}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig18_wealth.png}
+\caption[Growth of \$1 invested in 1957]{Growth of \$1 invested in January 1957 (log scale), before (left) and after (right) 50 bp transaction costs; extended predictors.}\label{fig:wealth}
+\end{figure}
+
+\section{Robustness}
+
+Tables~\ref{tab:rob}, \ref{tab:scen}, \ref{tab:scennet}, \ref{tab:levels}, \ref{tab:subecon} and~\ref{tab:rolling} report the robustness checks.
+
+(i) \emph{Sign restriction.} Imposing the first \citet{campbell2008} restriction, that the forecast cannot be negative, strongly reduces the losses of the flexible models (for the neural network with the classic set, from $-8.94\%$ to $-1.32\%$; for OLS, from $-8.75\%$ to $-2.67\%$), which confirms that extreme forecasts drive their failure. With the restriction, ridge with the classic set (0.24\%) and the 22-predictor network (0.99\%) are positive. I did not implement the second Campbell--Thompson restriction on the sign of the slope coefficients.
+
+(ii) \emph{Evaluation windows.} Starting the evaluation in 1965, as in \citet{rapach2010}, or ending it in 2021, as in \citet{goyal2024}, changes little for the combination (0.57--0.60\%) and improves the 22-predictor network (0.97\% and 1.07\%), while all other machine-learning models remain negative.
+
+(iii) \emph{Recent sub-samples.} Starting in 1990 or 2000 makes almost every model worse. The combination's advantage shrinks to about zero ($-0.22\%$ from 1990 and 0.29\% from 2000 with the classic set; 0.02\% and 0.31\% with the extended set), and the 22-predictor network is negative from 1990 ($-0.19\%$) and positive from 2000 (0.44\%). The economic gains follow the same pattern (Table~\ref{tab:subecon}).
+
+(iv) \emph{Investor specification.} Tables~\ref{tab:scen} and~\ref{tab:scennet} report CER gains before and after 50 bp costs for a 100\% leverage cap, $\gamma=2$, $\gamma=5$ and an exponentially weighted variance; both alternative risk aversions and the EWMA variance are standard choices in the asset-allocation literature. The combination's gain is positive in all ten specifications before and after costs, but after costs it ranges from only 0.05 points (100\% cap) to 0.80 points ($\gamma=5$). The 22-predictor network's gain is positive in all five specifications before costs (0.77 to 2.18 points), but after costs it is about zero with a 100\% cap ($-0.06$) and with $\gamma=2$ ($-0.05$), and 1.12 with $\gamma=5$ or an EWMA variance, where lower or smoother weights reduce turnover. With the classic predictors the network loses in every specification. Compared with buy-and-hold (Table~\ref{tab:levels}), the ranking depends on the specification: with $\gamma=2$ even the benchmark strategy beats buy-and-hold before costs, and with $\gamma=5$ only the 22-predictor network does.
+
+(v) \emph{Rolling estimation window.} Re-estimating \emph{all} models on a 30-year rolling window instead of the expanding window (Table~\ref{tab:rolling}) does not help. Relative to the paper's expanding-window benchmark, only the combination stays positive (0.26\% and 0.30\%); every machine-learning model is negative, including the 22-predictor network ($-2.59\%$). A rolling window helps some models that suffer most from the expanding window (gradient boosting with the classic set improves from $-4.03\%$ to $-0.50\%$, the classic network from $-8.94\%$ to $-3.08\%$, and ridge with the extended set from $-1.53\%$ to $-0.42\%$) but hurts others (PCR, PLS, the lasso and the elastic net with the extended set). Relative to a rolling-window historical average, the combination and ridge look better (for example 0.72\% and 0.76\% for the combination), but mainly because a rolling historical average is itself a worse benchmark than the expanding one ($R^2_{OS}=-0.46\%$).
+
+\begin{table}[H]
+\centering\small
+\caption{Robustness of the out-of-sample $R^2$}\label{tab:rob}
+\resizebox{\textwidth}{!}{\input{tables/tab_robustness.tex}}
+\par\medskip\footnotesize\raggedright
+Note: $R^2_{OS}$ (\%) relative to the historical average. CT: negative forecasts set to zero \citep{campbell2008}. 1965--2023 and 1965--2021: evaluation windows starting in 1965 as in \citet{rapach2010} and ending in 2023 or 2021. From 1990 / From 2000: evaluation only from January 1990 / 2000. Models are not re-estimated for these checks.
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{CER gain (percentage points per year, before costs) under alternative investor specifications}\label{tab:scen}
+\resizebox{\textwidth}{!}{\input{tables/tab_scenarios.tex}}
+\par\medskip\footnotesize\raggedright
+Note: Base: $\gamma=3$, 60-month variance, equity weight between 0 and 150\%. Cap 100\%: weight limited to 0--100\% (benchmark strategy capped as well). $\gamma{=}2$, $\gamma{=}5$: different risk aversion. EWMA var.: exponentially weighted variance (decay 0.94).
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{CER gain (percentage points per year) after 50 bp transaction costs under alternative investor specifications}\label{tab:scennet}
+\resizebox{\textwidth}{!}{\input{tables/tab_scenarios_net.tex}}
+\par\medskip\footnotesize\raggedright
+Note: As Table~\ref{tab:scen}, but both the model-based and the benchmark strategies pay 50 bp per unit of turnover.
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{CER levels (\% per year, before costs) of selected strategies and of buy-and-hold under alternative investor specifications}\label{tab:levels}
+\input{tables/tab_scenario_levels.tex}
+\par\medskip\footnotesize\raggedright
+Note: Buy-and-hold holds the S\&P 500 with a weight of 100\% in every specification; its CER changes only with $\gamma$.
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{CER gain before / after 50 bp transaction costs (percentage points per year) over different evaluation periods}\label{tab:subecon}
+\resizebox{\textwidth}{!}{\input{tables/tab_subsample_econ.tex}}
+\par\medskip\footnotesize\raggedright
+Note: Base investor specification. The models are not re-estimated; only the evaluation period changes.
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{All models estimated on a 30-year rolling window}\label{tab:rolling}
+\resizebox{\textwidth}{!}{\input{tables/tab_rolling.tex}}
+\par\medskip\footnotesize\raggedright
+Note: Expanding: $R^2_{OS}$ (\%) of the main specification. Rolling: $R^2_{OS}$ of the model estimated on a 30-year rolling window (20 years training, 10 years validation), relative to the expanding-window historical average (the paper's benchmark). vs.\ rolling HA: the same forecasts relative to the historical average of the rolling window. CW $p$: Clark--West $p$-value against the rolling-window historical average.
+\end{table}
