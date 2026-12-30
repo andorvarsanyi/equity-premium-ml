@@ -4,6 +4,8 @@
 
 Andor Varsanyi · MSc Banking and Finance · ZHAW School of Management and Law
 
+🌐 [See all my projects on my portfolio website](https://andorvarsanyi.github.io)
+
 Python · scikit-learn · XGBoost · neural networks · econometrics · portfolio backtesting · pytest · LaTeX research paper
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange) ![XGBoost](https://img.shields.io/badge/XGBoost-boosting-green) ![Tests](https://img.shields.io/badge/tests-pytest-brightgreen) ![Paper](https://img.shields.io/badge/paper-PDF-red)
@@ -100,9 +102,9 @@ Do machine-learning models forecast the monthly US stock market return (the equi
 - The contribution of each of the 8 newer predictors was not analyzed; only the first Campbell–Thompson restriction is implemented; variable importance is in-sample (no out-of-sample SHAP).
 - One-month horizon, US market only, borrowing at the T-bill rate (the 100% cap removes this assumption).
 
-## What changed after three independent reviews
+## What changed over three rounds of revision
 
-The project was reviewed three times by other LLMs, and every valid point was implemented or listed as a limitation. Fixes included chronological early stopping for the network and re-training it on the full window, the NBER recession dates (103 instead of 113 recession months), monthly updating of the benchmark and of all cheap models, wider hyper-parameter grids, PLS as a supervised counterpart to PCR, HAC and Holm-adjusted inference, cost sensitivity with break-even costs, bootstrap tests of the economic gains, a buy-and-hold comparison and a rolling-window check for all models. The changes moved the results in both directions: the first round removed most of an apparent neural-network gain, and the last round made the 22-predictor network positive, which is why the paper treats that network's results as fragile.
+Three rounds of revision changed the project, and open points are listed as limitations. Fixes included chronological early stopping for the network and re-training it on the full window, the NBER recession dates (103 instead of 113 recession months), monthly updating of the benchmark and of all cheap models, wider hyper-parameter grids, PLS as a supervised counterpart to PCR, HAC and Holm-adjusted inference, cost sensitivity with break-even costs, bootstrap tests of the economic gains, a buy-and-hold comparison and a rolling-window check for all models. The changes moved the results in both directions: the first round removed most of an apparent neural-network gain, and the last round made the 22-predictor network positive, which is why the paper treats that network's results as fragile.
 
 ## Repository structure
 
@@ -130,7 +132,7 @@ equity-premium-ml/
 ## How to reproduce
 
 ```bash
-git clone https://github.com/<your-username>/equity-premium-ml.git
+git clone https://github.com/andorvarsanyi/equity-premium-ml.git
 cd equity-premium-ml
 pip install -r requirements.txt        # pinned versions, tested on Python 3.13
 python -m pytest -q                    # 19 checks, a few seconds
